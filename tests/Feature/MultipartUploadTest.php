@@ -75,7 +75,7 @@ class MultipartUploadTest extends TestCase
     {
         config(['object-store.root' => storage_path('framework/testing-multipart')]);
         File::deleteDirectory(config('object-store.root'));
-        Bucket::create(['name' => 'media']);
+        $bucket = Bucket::create(['name' => 'media']);
 
         $initiate = $this->withoutMiddleware()->post('/s3/media/video.bin?uploads');
         preg_match('/<UploadId>([^<]+)<\/UploadId>/', $initiate->getContent(), $matches);
@@ -89,7 +89,7 @@ class MultipartUploadTest extends TestCase
         $complete->assertOk()->assertSee('CompleteMultipartUploadResult');
         $this->assertDatabaseMissing('multipart_uploads', ['upload_id' => $uploadId]);
         $this->assertDatabaseHas('objects', ['key' => 'video.bin', 'size' => 5242885]);
-        $this->assertSame($firstPart.'world', File::get(config('object-store.root').DIRECTORY_SEPARATOR.'1'.DIRECTORY_SEPARATOR.hash('sha256', 'video.bin')));
+        $this->assertSame($firstPart.'world', File::get(config('object-store.root').DIRECTORY_SEPARATOR.$bucket->id.DIRECTORY_SEPARATOR.hash('sha256', 'video.bin')));
         File::deleteDirectory(config('object-store.root'));
     }
 }

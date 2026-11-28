@@ -128,7 +128,7 @@ class SharedHostingInstallerTest extends TestCase
         } else {
             $command->expectsOutputToContain('existing entries were preserved');
         }
-        $command->assertExitCode(0);
+        $command->assertExitCode(0)->run();
         if (PHP_OS_FAMILY !== 'Windows') {
             Process::assertRan(fn ($process): bool => $process->command === ['crontab', '-'] && str_contains($process->input, $existing) && str_contains($process->input, $environment->cronCommand()));
         }

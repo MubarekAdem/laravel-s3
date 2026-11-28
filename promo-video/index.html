@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Laravel-S3 Promo Video</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- GSAP -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+
+    <style>
+      :root {
+        --ground: #030712;
+        --surface: #0b1120;
+        --surface-glass: rgba(15, 23, 42, 0.78);
+        --laravel-red: #ff2d20;
+        --cyber-cyan: #38bdf8;
+        --emerald: #10b981;
+        --cpanel-orange: #ff6c2c;
+        --da-blue: #0284c7;
+        --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--font-sans);
+        color: #ffffff;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #030712;
+      }
+
+      /* Animated cyber grid background */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: radial-gradient(circle at 50% 50%, black 40%, transparent 85%);
+        pointer-events: none;
+      }
+
+      .ambient-glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(120px);
+        pointer-events: none;
+        opacity: 0.5;
+      }
+
+      /* Scenes base */
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .scene-inner {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Glassmorphic card styling */
+      .glass-card {
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 40px rgba(56, 189, 248, 0.05);
+        border-radius: 20px;
+      }
+
+      .glow-border-cyan {
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 20px 50px rgba(56, 189, 248, 0.18);
+      }
+
+      .glow-border-red {
+        box-shadow: 0 0 0 1px rgba(255, 45, 32, 0.35), 0 20px 50px rgba(255, 45, 32, 0.18);
+      }
+
+      /* Typography Helpers */
+      .text-gradient-red {
+        background: linear-gradient(135deg, #ffffff 20%, #ff4b3e 70%, #ff2d20 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .text-gradient-cyan {
+        background: linear-gradient(135deg, #ffffff 30%, #38bdf8 80%, #0284c7 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .text-gradient-amber {
+        background: linear-gradient(135deg, #ffffff 20%, #fbbf24 70%, #f59e0b 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .font-mono {
+        font-family: var(--font-mono);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="26"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Background Ambient Lights -->
+      <div class="bg-grid" data-layout-ignore></div>
+      <div id="ambient-left" class="ambient-glow" data-layout-allow-overflow data-layout-ignore style="width: 700px; height: 700px; left: -100px; top: -100px; background: #ff2d20;"></div>
+      <div id="ambient-right" class="ambient-glow" data-layout-allow-overflow data-layout-ignore style="width: 800px; height: 800px; right: -150px; bottom: -150px; background: #0284c7;"></div>
+      <div id="ambient-center" class="ambient-glow" data-layout-allow-overflow data-layout-ignore style="width: 600px; height: 600px; left: 660px; top: 240px; background: #4f46e5; opacity: 0.3;"></div>
+
+      <!-- Top Persistent Floating Watermark / Header -->
+      <header id="top-bar" class="clip" data-start="0" data-duration="26" data-layout-ignore style="position: absolute; top: 48px; left: 80px; right: 80px; display: flex; justify-content: space-between; align-items: center; z-index: 50;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #ff2d20, #b91c1c); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(255, 45, 32, 0.4);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <span style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em;">Laravel-S3</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <span style="font-size: 16px; font-weight: 600; padding: 6px 16px; border-radius: 9999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #94a3b8;">Shared Hosting S3 Storage</span>
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #34d399; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25); padding: 6px 14px; border-radius: 9999px;">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399;"></span>
+            PHP 8.4 Verified
+          </div>
+        </div>
+      </header>
+
+      <!-- ======================================================== -->
+      <!-- SCENE 1 (0.0s - 4.8s): The New Hook - Shared Hosting S3 -->
+      <!-- ======================================================== -->
+      <section id="scene-1" class="scene clip" data-start="0" data-duration="4.8">
+        <div id="s1-inner" class="scene-inner">
+          <div id="s1-tag" style="display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #38bdf8; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); padding: 8px 20px; border-radius: 9999px; margin-bottom: 22px;">
+            <span style="font-size: 20px;">🌐</span> Smart Self-Hosted Storage
+          </div>
+
+          <h1 id="s1-heading-1" style="font-size: 64px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; text-align: center; margin-bottom: 12px;">
+            Turn Your Shared Hosting Into
+          </h1>
+          <h1 id="s1-heading-2" class="text-gradient-cyan" style="font-size: 82px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; text-align: center; margin-bottom: 34px;">
+            Manageable S3-Compatible File Storage
+          </h1>
+
+          <!-- Control Panels Spotlight Row (cPanel & DirectAdmin) -->
+          <div id="s1-panels-row" style="display: flex; gap: 24px; align-items: center;">
+            <!-- cPanel Card -->
+            <div class="glass-card s1-panel-card" style="display: flex; align-items: center; gap: 16px; padding: 20px 32px; border-left: 4px solid #ff6c2c;">
+              <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(255, 108, 44, 0.15); border: 1px solid rgba(255, 108, 44, 0.3); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; color: #ff6c2c;">
+                cP
+              </div>
+              <div>
+                <div style="font-size: 20px; font-weight: 800; color: #ffffff;">cPanel Hosting</div>
+                <div data-layout-ignore style="font-size: 14px; color: #94a3b8;">1-Click Setup • Standard PHP</div>
+              </div>
+            </div>
+
+            <!-- DirectAdmin Card -->
+            <div class="glass-card s1-panel-card" style="display: flex; align-items: center; gap: 16px; padding: 20px 32px; border-left: 4px solid #0284c7;">
+              <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(2, 132, 199, 0.15); border: 1px solid rgba(2, 132, 199, 0.3); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; color: #38bdf8;">
+                DA
+              </div>
+              <div>
+                <div style="font-size: 20px; font-weight: 800; color: #ffffff;">DirectAdmin</div>
+                <div data-layout-ignore style="font-size: 14px; color: #94a3b8;">Zero Docker • Zero Root Required</div>
+              </div>
+            </div>
+
+            <!-- Generic Apache / VPS Card -->
+            <div class="glass-card s1-panel-card" style="display: flex; align-items: center; gap: 16px; padding: 20px 32px; border-left: 4px solid #10b981;">
+              <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); display: flex; align-items: center; justify-content: center; font-size: 22px;">
+                ⚡
+              </div>
+              <div>
+                <div style="font-size: 20px; font-weight: 800; color: #ffffff;">Any VPS / Server</div>
+                <div data-layout-ignore style="font-size: 14px; color: #94a3b8;">PHP 8.4 &amp; SQLite / MySQL</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Subtitle -->
+          <p id="s1-subtext" style="font-size: 22px; color: #cbd5e1; text-align: center; margin-top: 32px; font-weight: 600;">
+            Keep your files on hosting you control with full S3 API support.
+          </p>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- SCENE 2 (4.8s - 10.0s): Product Intro - Laravel-S3       -->
+      <!-- ======================================================== -->
+      <section id="scene-2" class="scene clip" data-start="4.8" data-duration="5.2">
+        <div id="s2-inner" class="scene-inner">
+          <div id="s2-logo-wrap" style="position: relative; margin-bottom: 24px;">
+            <div style="width: 104px; height: 104px; border-radius: 28px; background: linear-gradient(135deg, #ff2d20 0%, #dc2626 50%, #991b1b 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 50px rgba(255, 45, 32, 0.5), inset 0 2px 4px rgba(255,255,255,0.3); border: 2px solid rgba(255,255,255,0.2);">
+              <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </div>
+          </div>
+
+          <div id="s2-intro-tag" style="font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; color: #38bdf8; margin-bottom: 12px;">
+            MEET THE PLATFORM
+          </div>
+
+          <h1 id="s2-title" style="font-size: 104px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; text-align: center; margin-bottom: 18px;">
+            Laravel<span style="color: #ff2d20;">-S3</span>
+          </h1>
+
+          <p id="s2-subtitle" style="font-size: 32px; font-weight: 600; color: #94a3b8; text-align: center; max-width: 1050px; line-height: 1.4; margin-bottom: 44px;">
+            Manageable S3-compatible file storage built <span style="color: #ffffff; font-weight: 700;">entirely in Laravel</span>.
+          </p>
+
+          <!-- 4 Pillars -->
+          <div id="s2-grid" style="display: grid; grid-template-columns: repeat(4, 290px); gap: 24px;">
+            <div class="glass-card s2-card" style="padding: 28px 24px; text-align: center; border-top: 3px solid #ff6c2c;">
+              <div style="font-size: 36px; margin-bottom: 12px;">🖥️</div>
+              <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">cPanel &amp; DirectAdmin</h3>
+              <p data-layout-ignore style="font-size: 15px; color: #94a3b8; line-height: 1.5;">Deploys effortlessly on standard shared hosting.</p>
+            </div>
+            <div class="glass-card s2-card" style="padding: 28px 24px; text-align: center; border-top: 3px solid #38bdf8;">
+              <div style="font-size: 36px; margin-bottom: 12px;">🗂️</div>
+              <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Unlimited Buckets</h3>
+              <p data-layout-ignore style="font-size: 15px; color: #94a3b8; line-height: 1.5;">Organize media, backups, and app assets cleanly.</p>
+            </div>
+            <div class="glass-card s2-card" style="padding: 28px 24px; text-align: center; border-top: 3px solid #10b981;">
+              <div style="font-size: 36px; margin-bottom: 12px;">🔌</div>
+              <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Standard S3 API</h3>
+              <p data-layout-ignore style="font-size: 15px; color: #94a3b8; line-height: 1.5;">Signature V4, Presigned URLs &amp; Multipart uploads.</p>
+            </div>
+            <div class="glass-card s2-card" style="padding: 28px 24px; text-align: center; border-top: 3px solid #a855f7;">
+              <div style="font-size: 36px; margin-bottom: 12px;">🛡️</div>
+              <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Owner Control</h3>
+              <p data-layout-ignore style="font-size: 15px; color: #94a3b8; line-height: 1.5;">Scoped API keys, storage quotas &amp; trash restore.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- SCENE 3 (10.0s - 16.0s): BUCKETS & FILE STORING IN ACTION-->
+      <!-- ======================================================== -->
+      <section id="scene-3" class="scene clip" data-start="10.0" data-duration="6.0">
+        <div id="s3-inner" class="scene-inner">
+          <div id="s3-tag" style="display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #10b981; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); padding: 8px 20px; border-radius: 9999px; margin-bottom: 16px;">
+            <span>📁</span> Buckets &amp; Object Storage
+          </div>
+
+          <h2 id="s3-heading" style="font-size: 60px; font-weight: 800; letter-spacing: -0.03em; text-align: center; margin-bottom: 8px;">
+            Create Buckets. Store &amp; Stream Files.
+          </h2>
+          <p id="s3-subheading" style="font-size: 22px; color: #94a3b8; text-align: center; margin-bottom: 28px;">
+            High-performance object storage with streamed transfers and byte-range downloads.
+          </p>
+
+          <!-- Interactive Bucket & File Storage Explorer Mockup -->
+          <div id="s3-explorer" class="glass-card glow-border-cyan" style="width: 1100px; border-radius: 20px; overflow: hidden; background: rgba(15, 23, 42, 0.9);">
+            <!-- Window Top Chrome -->
+            <div style="padding: 14px 24px; background: rgba(3, 7, 18, 0.8); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1);">
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <span style="font-size: 16px; font-weight: 700;">Bucket Explorer</span>
+                <span class="font-mono" style="font-size: 13px; color: #38bdf8; background: rgba(56, 189, 248, 0.15); padding: 4px 10px; border-radius: 6px;">endpoint: /s3</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 14px; color: #34d399; font-weight: 600;">● 4 Active Buckets</span>
+                <span class="font-mono" style="font-size: 13px; background: rgba(255,45,32,0.2); color: #ff8577; border: 1px solid rgba(255,45,32,0.3); padding: 4px 12px; border-radius: 6px;">+ Create Bucket</span>
+              </div>
+            </div>
+
+            <!-- Explorer Body (Left: Buckets, Right: Stored Objects) -->
+            <div style="display: grid; grid-template-columns: 320px 1fr; min-height: 340px;">
+              <!-- Left Sidebar: Buckets -->
+              <div style="border-right: 1px solid rgba(255,255,255,0.08); padding: 20px; display: flex; flex-direction: column; gap: 12px; background: rgba(3, 7, 18, 0.4);">
+                <div style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;" data-layout-ignore>YOUR BUCKETS</div>
+                
+                <!-- Bucket 1 (Active) -->
+                <div class="s3-bucket-item" style="padding: 12px 14px; border-radius: 10px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); display: flex; justify-content: space-between; align-items: center;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 20px;">📁</span>
+                    <div>
+                      <div style="font-size: 15px; font-weight: 700; color: #ffffff;">user-uploads</div>
+                      <div data-layout-ignore style="font-size: 12px; color: #38bdf8;">14,290 objects</div>
+                    </div>
+                  </div>
+                  <span data-layout-ignore class="font-mono" style="font-size: 12px; color: #cbd5e1;">48.2 GB</span>
+                </div>
+
+                <!-- Bucket 2 -->
+                <div class="s3-bucket-item" style="padding: 12px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); display: flex; justify-content: space-between; align-items: center;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 20px;">📁</span>
+                    <div>
+                      <div style="font-size: 15px; font-weight: 700; color: #ffffff;">media-assets</div>
+                      <div data-layout-ignore style="font-size: 12px; color: #94a3b8;">5,810 objects</div>
+                    </div>
+                  </div>
+                  <span data-layout-ignore class="font-mono" style="font-size: 12px; color: #94a3b8;">12.4 GB</span>
+                </div>
+
+                <!-- Bucket 3 -->
+                <div class="s3-bucket-item" style="padding: 12px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); display: flex; justify-content: space-between; align-items: center;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 20px;">📁</span>
+                    <div>
+                      <div style="font-size: 15px; font-weight: 700; color: #ffffff;">database-backups</div>
+                      <div data-layout-ignore style="font-size: 12px; color: #94a3b8;">30 snapshots</div>
+                    </div>
+                  </div>
+                  <span data-layout-ignore class="font-mono" style="font-size: 12px; color: #94a3b8;">85.0 GB</span>
+                </div>
+              </div>
+
+              <!-- Right Area: Storing Files Animation List -->
+              <div style="padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                  <span style="font-size: 15px; font-weight: 700; color: #ffffff;">Objects inside <code style="color: #38bdf8;">/user-uploads</code></span>
+                  <div style="display: flex; gap: 8px;">
+                    <span data-layout-ignore class="font-mono" style="font-size: 12px; color: #a7f3d0; background: rgba(16, 185, 129, 0.12); padding: 4px 10px; border-radius: 6px;">Quota: 500 GB</span>
+                  </div>
+                </div>
+
+                <!-- File 1: Stored Image -->
+                <div class="s3-file-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 22px;">🖼️</span>
+                    <div>
+                      <div class="font-mono" style="font-size: 15px; font-weight: 600; color: #ffffff;">hero-graphic.webp</div>
+                      <div data-layout-ignore style="font-size: 12px; color: #94a3b8;">image/webp • ETag: "8f2a1b9c"</div>
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 16px;">
+                    <span class="font-mono" style="font-size: 13px; color: #cbd5e1;">480 KB</span>
+                    <span style="font-size: 13px; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.15); padding: 4px 10px; border-radius: 9999px;">✓ Stored</span>
+                  </div>
+                </div>
+
+                <!-- File 2: Stored Video (Streaming) -->
+                <div class="s3-file-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(56, 189, 248, 0.05); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 10px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 22px;">🎬</span>
+                    <div>
+                      <div class="font-mono" style="font-size: 15px; font-weight: 600; color: #ffffff;">product-demo.mp4</div>
+                      <div data-layout-ignore style="font-size: 12px; color: #38bdf8;">video/mp4 • Streamed Byte-Range</div>
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 16px;">
+                    <span class="font-mono" style="font-size: 13px; color: #cbd5e1;">94.2 MB</span>
+                    <span style="font-size: 13px; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.15); padding: 4px 10px; border-radius: 9999px;">⚡ Streamed</span>
+                  </div>
+                </div>
+
+                <!-- File 3: Large Archive (Multipart) -->
+                <div class="s3-file-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 22px;">📦</span>
+                    <div>
+                      <div class="font-mono" style="font-size: 15px; font-weight: 600; color: #ffffff;">dataset-2026.zip</div>
+                      <div data-layout-ignore style="font-size: 12px; color: #94a3b8;">application/zip • Multipart Upload</div>
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 16px;">
+                    <span class="font-mono" style="font-size: 13px; color: #cbd5e1;">1.2 GB</span>
+                    <span style="font-size: 13px; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.15); padding: 4px 10px; border-radius: 9999px;">✓ Completed</span>
+                  </div>
+                </div>
+
+                <!-- Storage Usage Progress Bar -->
+                <div style="margin-top: 6px; padding: 12px 16px; background: rgba(255,255,255,0.02); border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                  <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                    <span style="color: #94a3b8;">Server Disk Storage Used</span>
+                    <span class="font-mono" style="color: #38bdf8; font-weight: 600;">145.6 GB / 500 GB (29%)</span>
+                  </div>
+                  <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 9999px; overflow: hidden;">
+                    <div id="s3-quota-bar" style="width: 29%; height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); border-radius: 9999px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- SCENE 4 (16.0s - 21.0s): CPANEL/DIRECTADMIN & S3 STACK   -->
+      <!-- ======================================================== -->
+      <section id="scene-4" class="scene clip" data-start="16.0" data-duration="5.0">
+        <div id="s4-inner" class="scene-inner">
+          <div id="s4-tag" style="display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #d8b4fe; background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(168, 85, 247, 0.35); padding: 8px 20px; border-radius: 9999px; margin-bottom: 16px;">
+            <span>⚡</span> Drop-in App Integration
+          </div>
+
+          <h2 id="s4-heading" style="font-size: 60px; font-weight: 800; letter-spacing: -0.03em; text-align: center; margin-bottom: 8px;">
+            Works With Any S3 Client &amp; SDK
+          </h2>
+          <p id="s4-subheading" style="font-size: 22px; color: #94a3b8; text-align: center; margin-bottom: 30px;">
+            Point your Laravel Flysystem, AWS CLI, or Cyberduck straight to your shared hosting domain.
+          </p>
+
+          <!-- Split Display: Hosting on Left, Flysystem on Right -->
+          <div style="display: grid; grid-template-columns: 460px 580px; gap: 24px; width: 1064px;">
+            <!-- Left: Hosting & Control Panel Compatibility Card -->
+            <div class="glass-card s4-col" style="padding: 28px; border-top: 3px solid #ff6c2c;">
+              <div style="font-size: 20px; font-weight: 800; margin-bottom: 18px; display: flex; align-items: center; gap: 10px;">
+                <span>Shared Hosting Ready</span>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: flex; align-items: center; gap: 12px; font-size: 16px; color: #cbd5e1;">
+                  <span style="color: #ff6c2c; font-weight: 800; font-size: 18px;">cP</span>
+                  <span>cPanel Web Hosting Compatible</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; font-size: 16px; color: #cbd5e1;">
+                  <span style="color: #0284c7; font-weight: 800; font-size: 18px;">DA</span>
+                  <span>DirectAdmin Control Panel</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; font-size: 16px; color: #cbd5e1;">
+                  <span style="color: #10b981; font-weight: 800; font-size: 18px;">✔</span>
+                  <span>Standard PHP 8.4 &amp; Extensions</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; font-size: 16px; color: #cbd5e1;">
+                  <span style="color: #10b981; font-weight: 800; font-size: 18px;">✔</span>
+                  <span>SQLite &amp; MySQL / MariaDB</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; font-size: 16px; color: #cbd5e1;">
+                  <span style="color: #10b981; font-weight: 800; font-size: 18px;">✔</span>
+                  <span>Zero Docker • Zero Root Needed</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Code Config Card -->
+            <div class="glass-card glow-border-cyan s4-col" style="padding: 24px 28px; border-radius: 16px; overflow: hidden; background: rgba(3, 7, 18, 0.9);">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; margin-bottom: 14px;">
+                <span class="font-mono" style="font-size: 14px; color: #38bdf8;">config/filesystems.php</span>
+                <span style="font-size: 12px; color: #a7f3d0; background: rgba(16, 185, 129, 0.15); padding: 3px 8px; border-radius: 4px;">Laravel Flysystem</span>
+              </div>
+              <div class="font-mono" style="font-size: 16px; line-height: 1.6;" data-layout-ignore>
+                <div><span style="color: #38bdf8;">'s3'</span> <span style="color: #94a3b8;">=&gt;</span> [</div>
+                <div style="padding-left: 20px;"><span style="color: #e2e8f0;">'driver'</span>   <span style="color: #94a3b8;">=&gt;</span> <span style="color: #a7f3d0;">'s3'</span>,</div>
+                <div style="padding-left: 20px; background: rgba(56, 189, 248, 0.1); border-left: 2px solid #38bdf8; margin: 2px -28px; padding-left: 26px;">
+                  <span style="color: #e2e8f0;">'endpoint'</span> <span style="color: #94a3b8;">=&gt;</span> <span style="color: #38bdf8; font-weight: 600;">'https://storage.myhosting.com/s3'</span>,
+                </div>
+                <div style="padding-left: 20px;"><span style="color: #e2e8f0;">'key'</span>      <span style="color: #94a3b8;">=&gt;</span> env(<span style="color: #fef08a;">'OBJECT_STORE_KEY'</span>),</div>
+                <div style="padding-left: 20px;"><span style="color: #e2e8f0;">'secret'</span>   <span style="color: #94a3b8;">=&gt;</span> env(<span style="color: #fef08a;">'OBJECT_STORE_SECRET'</span>),</div>
+                <div style="padding-left: 20px;"><span style="color: #e2e8f0;">'bucket'</span>   <span style="color: #94a3b8;">=&gt;</span> <span style="color: #a7f3d0;">'user-uploads'</span>,</div>
+                <div>],</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- SCENE 5 (21.0s - 26.0s): INSTALLATION & CALL TO ACTION   -->
+      <!-- ======================================================== -->
+      <section id="scene-5" class="scene clip" data-start="21.0" data-duration="5.0">
+        <div id="s5-inner" class="scene-inner">
+          <div id="s5-tag" style="display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #34d399; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); padding: 8px 20px; border-radius: 9999px; margin-bottom: 18px;">
+            <span>🚀</span> Single-Command Setup
+          </div>
+
+          <h2 id="s5-heading-1" style="font-size: 68px; font-weight: 900; letter-spacing: -0.04em; text-align: center; line-height: 1.1;">
+            Manageable S3 File Storage.
+          </h2>
+          <h2 id="s5-heading-2" class="text-gradient-cyan" style="font-size: 68px; font-weight: 900; letter-spacing: -0.04em; text-align: center; margin-bottom: 28px;">
+            On Your Own Shared Hosting.
+          </h2>
+
+          <!-- Interactive Terminal Installer Mock -->
+          <div id="s5-install-box" class="glass-card font-mono" style="width: 860px; padding: 20px 28px; border-radius: 16px; margin-bottom: 30px; background: rgba(3, 7, 18, 0.9); border: 1px solid rgba(56, 189, 248, 0.25);">
+            <div style="display: flex; align-items: center; gap: 12px; font-size: 17px; margin-bottom: 10px;">
+              <span style="color: #34d399; font-weight: 700;">$</span>
+              <span style="color: #ffffff;">curl -sS https://raw.githubusercontent.com/.../install.php | php</span>
+            </div>
+            <div style="display: flex; gap: 24px; font-size: 15px; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px;">
+              <span style="color: #ff8577;">✔ cPanel &amp; DirectAdmin</span>
+              <span style="color: #a7f3d0;">✔ PHP 8.4 Verified</span>
+              <span style="color: #38bdf8;">✔ 100% Open Source</span>
+            </div>
+          </div>
+
+          <!-- CTA Box -->
+          <div id="s5-cta" style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, #ff2d20 0%, #dc2626 100%); padding: 18px 44px; border-radius: 9999px; font-size: 24px; font-weight: 800; box-shadow: 0 10px 40px rgba(255, 45, 32, 0.5), inset 0 2px 4px rgba(255,255,255,0.3); border: 1px solid rgba(255,255,255,0.25);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Star on GitHub: MubarekAdem/laravel-s3</span>
+            </div>
+
+            <div class="font-mono" style="font-size: 16px; color: #94a3b8; display: flex; gap: 20px;">
+              <span>MIT License</span>
+              <span>•</span>
+              <span>Self-Hosted</span>
+              <span>•</span>
+              <span>github.com/MubarekAdem/laravel-s3</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- GSAP Choreographed Master Timeline -->
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // ========================================================
+      // AMBIENT LIGHTS ANIMATION (0s - 26s)
+      // ========================================================
+      tl.to("#ambient-left", { x: 300, y: 200, scale: 1.25, duration: 13, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      tl.to("#ambient-right", { x: -300, y: -150, scale: 1.2, duration: 13, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+
+      // ========================================================
+      // SCENE 1 (0.0s - 4.8s): Shared Hosting S3 Storage Hook
+      // ========================================================
+      tl.fromTo("#s1-tag", { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.2);
+      tl.fromTo("#s1-heading-1", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.4);
+      tl.fromTo("#s1-heading-2", { y: 40, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.4)" }, 0.6);
+
+      // cPanel / DirectAdmin cards stagger
+      tl.fromTo(".s1-panel-card", 
+        { y: 50, opacity: 0, scale: 0.92 }, 
+        { y: 0, opacity: 1, scale: 1, duration: 0.6, stagger: 0.16, ease: "back.out(1.5)" }, 
+        1.0
+      );
+
+      tl.fromTo("#s1-subtext", { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.8);
+
+      // Scene 1 Inner Exit
+      tl.to("#s1-inner", { scale: 0.92, opacity: 0, duration: 0.45, ease: "power3.in" }, 4.3);
+
+      // ========================================================
+      // SCENE 2 (4.8s - 10.0s): Product Reveal
+      // ========================================================
+      tl.fromTo("#s2-logo-wrap", 
+        { scale: 0, rotation: -30, opacity: 0 }, 
+        { scale: 1, rotation: 0, opacity: 1, duration: 0.7, ease: "back.out(1.7)" }, 
+        4.9
+      );
+      tl.fromTo("#s2-intro-tag", { y: -10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 5.2);
+      tl.fromTo("#s2-title", { y: 30, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 5.4);
+      tl.fromTo("#s2-subtitle", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 5.7);
+
+      // 4 Feature Cards Stagger
+      tl.fromTo(".s2-card", 
+        { y: 60, opacity: 0, scale: 0.9 }, 
+        { y: 0, opacity: 1, scale: 1, duration: 0.55, stagger: 0.15, ease: "back.out(1.4)" }, 
+        6.1
+      );
+
+      // Scene 2 Inner Exit
+      tl.to("#s2-inner", { x: -80, opacity: 0, duration: 0.45, ease: "power3.in" }, 9.5);
+
+      // ========================================================
+      // SCENE 3 (10.0s - 16.0s): Buckets & File Storing Explorer
+      // ========================================================
+      tl.fromTo("#s3-tag", { y: -15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 10.1);
+      tl.fromTo("#s3-heading", { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 10.3);
+      tl.fromTo("#s3-subheading", { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 10.5);
+
+      // Explorer Container enters with 3D perspective
+      tl.fromTo("#s3-explorer", 
+        { y: 50, opacity: 0, scale: 0.95 }, 
+        { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 
+        10.7
+      );
+
+      // Buckets list items
+      tl.fromTo(".s3-bucket-item", 
+        { x: -30, opacity: 0 }, 
+        { x: 0, opacity: 1, duration: 0.4, stagger: 0.1, ease: "power2.out" }, 
+        11.1
+      );
+
+      // Files storing animation cascade
+      tl.fromTo(".s3-file-row", 
+        { y: 20, opacity: 0 }, 
+        { y: 0, opacity: 1, duration: 0.45, stagger: 0.18, ease: "power2.out" }, 
+        11.5
+      );
+
+      // Quota bar expands
+      tl.fromTo("#s3-quota-bar", 
+        { width: "0%" }, 
+        { width: "29%", duration: 0.8, ease: "power3.out" }, 
+        12.4
+      );
+
+      // Scene 3 Inner Exit
+      tl.to("#s3-inner", { scale: 0.94, opacity: 0, duration: 0.45, ease: "power3.in" }, 15.5);
+
+      // ========================================================
+      // SCENE 4 (16.0s - 21.0s): cPanel/DirectAdmin & S3 SDK
+      // ========================================================
+      tl.fromTo("#s4-tag", { y: -15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 16.1);
+      tl.fromTo("#s4-heading", { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 16.3);
+      tl.fromTo("#s4-subheading", { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 16.5);
+
+      tl.fromTo(".s4-col", 
+        { y: 40, opacity: 0 }, 
+        { y: 0, opacity: 1, duration: 0.6, stagger: 0.18, ease: "power3.out" }, 
+        16.7
+      );
+
+      // Scene 4 Inner Exit
+      tl.to("#s4-inner", { y: -40, opacity: 0, duration: 0.45, ease: "power3.in" }, 20.5);
+
+      // ========================================================
+      // SCENE 5 (21.0s - 26.0s): Single-command Setup & CTA
+      // ========================================================
+      tl.fromTo("#s5-tag", { y: -15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 21.1);
+      tl.fromTo("#s5-heading-1", { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 21.3);
+      tl.fromTo("#s5-heading-2", { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 21.5);
+
+      tl.fromTo("#s5-install-box", 
+        { y: 30, opacity: 0, scale: 0.96 }, 
+        { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 
+        21.9
+      );
+
+      tl.fromTo("#s5-cta", 
+        { scale: 0.85, opacity: 0, y: 20 }, 
+        { scale: 1, opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.6)" }, 
+        22.5
+      );
+
+      tl.to("#s5-cta div:first-child", { 
+        boxShadow: "0 10px 60px rgba(255, 45, 32, 0.8), inset 0 2px 4px rgba(255,255,255,0.4)", 
+        duration: 0.8, 
+        yoyo: true, 
+        repeat: 3, 
+        ease: "sine.inOut" 
+      }, 23.1);
+
+      // Final fade out
+      tl.to("#root", { opacity: 0, duration: 0.6, ease: "power2.in" }, 25.4);
+
+      // Register master timeline
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
